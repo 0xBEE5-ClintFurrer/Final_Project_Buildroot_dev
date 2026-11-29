@@ -1,0 +1,5 @@
+config BR2_PACKAGE_SMART_WATCH
+	bool "smart_watch"
+	help
+	  Includes the user_interface for smart watch in the kernel image.
+	  Used to understand buildroot external trees and package builds.

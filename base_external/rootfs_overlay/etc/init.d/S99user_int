@@ -1,0 +1,24 @@
+#! /bin/sh
+
+case "$1" in
+  start)
+    echo "Starting user_int"
+    start-stop-daemon -S -b -m -p /var/run/user_int.pid -x /usr/bin/user_int
+    ;;
+  stop)
+    echo "Stopping user_int"
+    start-stop-daemon -K -p /var/run/user_int.pid
+    ;;
+  restart)
+    $0 stop
+    $0 start
+    ;;
+  *)
+    echo "Usage: $0 {start|stop|restart}"
+    exit 1
+    ;;
+esac
+exit 0
+
+#AI Helped
+#https://claude.ai/chat/db6dcf0a-4540-4f63-9c76-6a0ade15652a
