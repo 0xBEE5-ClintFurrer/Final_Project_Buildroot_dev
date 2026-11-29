@@ -4,7 +4,7 @@
 #
 ##############################################################
 
-SMART_WATCH_VERSION = a67253749ac3fe9f43f62ddad5c15bbd0102772e
+SMART_WATCH_VERSION = 297211aa20a68e7fc58d2b901db74a5ef3b8a63f
 
 # Note: Be sure to reference the *ssh* repository URL here (not https) to work properly
 # with ssh keys and the automated build/test system.
