@@ -2,6 +2,21 @@
 
 case "$1" in
   start)
+    echo "Time sync: waiting for network"
+    i=0
+    while [ $i -lt 20 ]; do
+        ip addr show eth0 | grep -q "inet " && break
+        sleep 1
+        i=$((i + 1))
+    done
+
+    if ntpd -q -n -p pool.ntp.org; then
+        hwclock -u -w -f /dev/rtc1
+        echo "Time sync: system clock and RTC set"
+    else
+        echo "Time sync: failed, leaving clock as is"
+    fi
+
     echo "Starting user_int"
     start-stop-daemon -S -b -m -p /var/run/user_int.pid -x /usr/bin/user_int
     ;;

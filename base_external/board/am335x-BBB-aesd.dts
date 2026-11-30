@@ -3,6 +3,7 @@
 #include <dt-bindings/pinctrl/am33xx.h>
 #include <dt-bindings/gpio/gpio.h>
 #include <dt-bindings/interrupt-controller/irq.h>
+#include <dt-bindings/input/input.h>
 
 /* Free the LCD/HDMI pins used by the parallel bus */
 &lcdc     { status = "disabled"; };
@@ -26,6 +27,12 @@
 	rtc_int_pins: rtc-int-pins {
 		pinctrl-single,pins = <
 			AM33XX_PADCONF(AM335X_PIN_GPMC_BEN1, PIN_INPUT_PULLUP, MUX_MODE7) /* P9.12 gpio1_28 */
+		>;
+	};
+
+	mcp_int_pins: mcp-int-pins {
+		pinctrl-single,pins = <
+			AM33XX_PADCONF(AM335X_PIN_GPMC_A0, PIN_INPUT_PULLUP, MUX_MODE7) /* P9.15 gpio1_16 */
 		>;
 	};
 
@@ -62,13 +69,31 @@
 		wakeup-source;
   	};
 
-	gpio_expander: gpio@20 {
+	mcp23017: mcp23017@20 {
 		compatible = "microchip,mcp23017";
 		reg = <0x20>;
 		gpio-controller;
 		#gpio-cells = <2>;
+		interrupt-parent = <&gpio1>;
+		interrupts = <16 IRQ_TYPE_EDGE_FALLING>;
 		interrupt-controller;
 		#interrupt-cells = <2>;
+		microchip,irq-mirror;
+		pinctrl-names = "default";
+		pinctrl-0 = <&mcp_int_pins &mcp_pullups>;
+
+		mcp_pullups: pinmux-mcp-pullups {
+			pins = "gpio0", "gpio1", "gpio2", "gpio3",
+			       "gpio4", "gpio5", "gpio6", "gpio7",
+			       "gpio8", "gpio9", "gpio10", "gpio11",
+			       "gpio12", "gpio13", "gpio14", "gpio15";
+			bias-pull-up;
+		};
+	};
+	
+	sht31@44 {
+		compatible = "sensirion,sht3x";
+		reg = <0x44>;
 	};
 };
 
@@ -97,5 +122,42 @@
 		display-height-chars = <2>;
 		display-width-chars = <16>;
 	};
+
+	gpio-keys{
+		compatible = "gpio-keys";
+		autorepeat;
+
+		key-up{
+			label = "GPIO Key Up";
+			linux,code = <KEY_UP>;
+			gpios = <&mcp23017 0 GPIO_ACTIVE_LOW>;
+			debounce-interval = <20>; /*in ms*/
+		};
+
+		key-down{
+			label = "GPIO Key Down";
+			linux,code = <KEY_DOWN>;
+			gpios = <&mcp23017 1 GPIO_ACTIVE_LOW>;
+			debounce-interval = <20>; /*in ms*/
+		};
+
+		key-left{
+			label = "GPIO Key Left";
+			linux,code = <KEY_LEFT>;
+			gpios = <&mcp23017 2 GPIO_ACTIVE_LOW>;
+			debounce-interval = <20>; /*in ms*/
+		};
+
+		key-enter{
+			label = "GPIO Key Enter";
+			linux,code = <KEY_ENTER>;
+			gpios = <&mcp23017 3 GPIO_ACTIVE_LOW>;
+			debounce-interval = <20>; /*in ms*/
+		};
+
+	};
 };
+
+
+
 /* https://claude.ai/chat/db6dcf0a-4540-4f63-9c76-6a0ade15652a */
